@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: cache-dedup-deployment
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: cache-dedup
@@ -17,4 +17,16 @@ spec:
         image: mayankparad/cache-dedup-project:latest
         ports:
         - containerPort: 5000
-        imagePullPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache-dedup-service
+spec:
+  type: NodePort
+  selector:
+    app: cache-dedup
+  ports:
+    - port: 5000
+      targetPort: 5000
+      nodePort: 30007

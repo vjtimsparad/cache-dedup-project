@@ -2,46 +2,50 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "mayankparad/cache-dedup-project:latest"
+        DOCKER_IMAGE = "mayankparad/cache-dedup-project"
+        KUBE_DEPLOYMENT = "cache-dedup-deployment"
     }
 
     stages {
 
-        stage('Clone Repository') {
+        stage('Checkout Code') {
             steps {
-                git 'https://github.com/vjtimsparad/cache-dedup-project.git'
+                git branch: 'main', url: 'https://github.com/YOUR_USERNAME/cache-dedup-project.git'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh "docker build -t $DOCKER_IMAGE:latest ."
+                script {
+                    sh "docker build -t $DOCKER_IMAGE:latest ."
+                }
             }
         }
 
         stage('Login to DockerHub') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'mayankparad', passwordVariable: 'Vjti@1234')]) {
-                    sh "echo $PASS | docker login -u $USER --password-stdin"
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
+                        sh "echo $PASS | docker login -u $USER --password-stdin"
+                    }
                 }
             }
         }
 
         stage('Push Image') {
             steps {
-                sh "docker push $DOCKER_IMAGE:latest"
+                script {
+                    sh "docker push $DOCKER_IMAGE:latest"
+                }
             }
         }
 
         stage('Deploy to Kubernetes') {
             steps {
-                sh "kubectl apply -f deployment.yaml"
-            }
-        }
-
-        stage('Restart Deployment') {
-            steps {
-                sh "kubectl rollout restart deployment cache-dedup-deployment"
+                script {
+                    sh "kubectl apply -f deployment.yaml"
+                    sh "kubectl rollout restart deployment $KUBE_DEPLOYMENT"
+                }
             }
         }
     }
