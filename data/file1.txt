@@ -1,0 +1,1 @@
+DevOps is a set of cultural philosophies, practices, and tools that merges software development (Dev) and IT operations (Ops) to accelerate the delivery of high-quality software. It eliminates silos, fostering collaboration to enable faster, more reliable, and continuous deployment, often using automation to enhance efficiency. 

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cache Deduplication</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Cache Deduplication System</h1>
+
+    <!-- Upload Section -->
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <div class="upload-box">
+            <input type="file" name="files" multiple required>
+            <p>Select or drag files here</p>
+        </div>
+        <button class="btn">Detect Duplicates</button>
+    </form>
+
+    <!-- Results -->
+    {% if duplicates %}
+        <h2>Duplicate Files</h2>
+        <ul>
+            {% for dup, orig in duplicates %}
+                <li>{{ dup }} → {{ orig }}</li>
+            {% endfor %}
+        </ul>
+
+        <form action="/delete" method="post">
+            <button class="delete-btn">Delete Duplicates</button>
+        </form>
+    {% endif %}
+
+    {% if deleted %}
+        <h2>Deleted Files</h2>
+        <ul>
+            {% for file in deleted %}
+                <li>{{ file }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+
+</body>
+</html>
