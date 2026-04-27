@@ -2,48 +2,44 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "mayankparad/cache-dedup-project"
-        KUBE_DEPLOYMENT = "cache-dedup-deployment"
+        IMAGE_NAME = "mayankparad/cache-dedup-project"
+        CONTAINER_NAME = "cache-app"
     }
 
     stages {
 
-        stage('Build Docker Image') {
+        stage('Checkout Code') {
             steps {
-                script {
-                    sh "docker build -t $DOCKER_IMAGE:latest ."
-                }
+                git branch: 'main', url: 'https://github.com/vjtimsparad/cache-dedup-project.git'
             }
         }
 
-        stage('Login to DockerHub') {
+        stage('Build Docker Image') {
             steps {
-                script {
-                    withCredentials([usernamePassword(
-                        credentialsId: 'jenkins-token',
-                        usernameVariable: 'USER',
-                        passwordVariable: 'PASS'
-                    )]) {
-                        sh "echo $PASS | docker login -u $USER --password-stdin"
-                    }
+                bat "docker build -t %IMAGE_NAME%:latest ."
+            }
+        }
+
+        stage('Docker Login') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'USER',
+                                                  passwordVariable: 'PASS')]) {
+                    bat "echo %PASS% | docker login -u %USER% --password-stdin"
                 }
             }
         }
 
         stage('Push Image') {
             steps {
-                script {
-                    sh "docker push $DOCKER_IMAGE:latest"
-                }
+                bat "docker push %IMAGE_NAME%:latest"
             }
         }
 
-        stage('Deploy to Kubernetes') {
+        stage('Run Container') {
             steps {
-                script {
-                    sh "kubectl apply -f deployment.yaml || true"
-                    sh "kubectl rollout restart deployment cache-dedup-deployment || true"
-                }
+                bat "docker rm -f %CONTAINER_NAME% || exit 0"
+                bat "docker run -d -p 5000:5000 --name %CONTAINER_NAME% %IMAGE_NAME%:latest"
             }
         }
     }
